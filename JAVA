@@ -1,0 +1,110 @@
+CREATE DATABASE studentdb;
+
+USE studentdb;
+
+CREATE TABLE Attendance (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    student_id VARCHAR(20),
+    attendance_date DATE,
+    status VARCHAR(10)
+);
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Attendance Portal</title>
+</head>
+<body>
+    <h2>Mark Student Attendance</h2>
+    <form action="AttendanceServlet" method="post">
+        <label>Student ID:</label>
+        <input type="text" name="student_id" required><br><br>
+
+        <label>Date:</label>import java.io.*;
+import java.sql.*;
+import javax.servlet.*;
+import javax.servlet.http.*;
+
+public class AttendanceServlet extends HttpServlet {
+
+    // Database connection details
+    private static final String URL = "jdbc:mysql://localhost:3306/studentdb";
+    private static final String USER = "root";
+    private static final String PASS = "your_password"; // change this
+
+    protected void doPost(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+
+        response.setContentType("text/html");
+        PrintWriter out = response.getWriter();
+
+        // Retrieve form parameters
+        String studentId = request.getParameter("student_id");
+        String date = request.getParameter("attendance_date");
+        String status = request.getParameter("status");
+
+        try {
+            // Load JDBC driver
+            Class.forName("com.mysql.cj.jdbc.Driver");
+
+            // Establish connection
+            Connection con = DriverManager.getConnection(URL, USER, PASS);
+
+            // Prepare SQL insert statement
+            String sql = "INSERT INTO Attendance (student_id, attendance_date, status) VALUES (?, ?, ?)";
+            PreparedStatement ps = con.prepareStatement(sql);
+            ps.setString(1, studentId);
+            ps.setString(2, date);
+            ps.setString(3, status);
+
+            int rows = ps.executeUpdate();
+
+            // Confirmation message
+            out.println("<html><body>");
+            if (rows > 0) {
+                out.println("<h2>Attendance Recorded Successfully!</h2>");
+                out.println("<p>Student ID: " + studentId + "</p>");
+                out.println("<p>Date: " + date + "</p>");
+                out.println("<p>Status: " + status + "</p>");
+            } else {
+                out.println("<h2>Failed to record attendance.</h2>");
+            }
+            out.println("<a href='attendance.jsp'>Go Back</a>");
+            out.println("</body></html>");
+
+            // Close connections
+            ps.close();
+            con.close();
+
+        } catch (Exception e) {
+            out.println("<p>Error: " + e.getMessage() + "</p>");
+            e.printStackTrace(out);
+        }
+
+        out.close();
+    }
+}
+<web-app>
+    <servlet>
+        <servlet-name>AttendanceServlet</servlet-name>
+        <servlet-class>AttendanceServlet</servlet-class>
+    </servlet>
+
+    <servlet-mapping>
+        <servlet-name>AttendanceServlet</servlet-name>
+        <url-pattern>/AttendanceServlet</url-pattern>
+    </servlet-mapping>
+</web-app>
+
+        <input type="date" name="attendance_date" required><br><br>
+
+        <label>Status:</label>
+        <select name="status" required>
+            <option value="Present">Present</option>
+            <option value="Absent">Absent</option>
+            <option value="Late">Late</option>
+        </select><br><br>
+
+        <input type="submit" value="Submit Attendance">
+    </form>
+</body>
+</html>
